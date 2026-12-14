@@ -171,3 +171,7 @@ config/credentials.json
 FABLE_WEEK_BRIEF.md
 *_HANDOFF*.md
 HANDOFF*.md
+
+# Scraped review pulls (backed up on Google Drive) and seminar decks: never tracked
+data/operator_supplied/google_reviews_apify/
+presentations/
