@@ -1,0 +1,168 @@
+# Katsuyama shop and cafe codebook (DRAFT, not frozen).
+#
+# Purpose: find which point-of-sale pain points a spending nudge at DMO shops
+# and cafes could target. Used by scripts/katsuyama_shop_codes.py.
+#
+# Review and edit this file, then freeze it (commit it) BEFORE running the
+# script on real data. The script records this file's SHA256 in its results.
+#
+# type:
+#   complaint  stems that express a problem or an unmet want
+#   mention    stems that only name a topic. Counts are context, not pain points
+#
+# Matching is substring-based, same as config/official_japanese_friction_codebook.yaml.
+# There is no negation handling: 品揃えが少なくない still hits 品揃えが少な.
+
+codes:
+
+  assortment_gap:
+    label: "Assortment gap"
+    type: complaint
+    keywords:
+      - 品揃えが少な
+      - 品揃えが悪
+      - 品揃えがもう少し
+      - 種類が少な
+      - 商品が少な
+      - 品数が少な
+      - 品切れ
+      - 売り切れ
+      - 物足りな
+
+  local_specialty_want:
+    label: "Wants local or limited items"
+    type: complaint
+    keywords:
+      - 名物があれば
+      - 名物が欲し
+      - 名物がな
+      - 特産品があれば
+      - 特産品が少な
+      - 限定品があれば
+      - 限定商品があれば
+      - ご当地のものがあれば
+      - ここでしか買えない
+
+  food_options_gap:
+    label: "Food options gap"
+    type: complaint
+    keywords:
+      - 食べる所がな
+      - 食べるところがな
+      - 食べる場所がな
+      - 食事する所がな
+      - 食事するところがな
+      - 食事処がな
+      - 飲食店が少な
+      - 飲食店がな
+      - レストランが少な
+      - レストランがな
+
+  cafe_want:
+    label: "Wants cafe or coffee"
+    type: complaint
+    keywords:
+      - カフェがあれば
+      - カフェが欲し
+      - カフェがな
+      - コーヒーがあれば
+      - コーヒーが飲め
+      - 喫茶があれば
+      - 喫茶店があれば
+
+  seating_rest:
+    label: "Seating and rest space"
+    type: complaint
+    keywords:
+      - 休憩する場所
+      - 休憩場所が
+      - 休憩スペースが
+      - 座る場所
+      - 座るところ
+      - 座れる場所
+      - 座れるところ
+      - ベンチが少な
+      - ベンチがな
+      - 椅子が少な
+      - 椅子がな
+
+  payment:
+    label: "Payment options"
+    type: complaint
+    keywords:
+      - キャッシュレス
+      - クレジット
+      - カードが使え
+      - カード払い
+      - PayPay
+      - ペイペイ
+      - 電子マネー
+      - 現金のみ
+      - 現金しか
+
+  price_high:
+    label: "Prices too high"
+    type: complaint
+    keywords:
+      - 値段が高
+      - 価格が高
+      - 割高
+      - 高すぎ
+      - 少し高い
+      - ちょっと高い
+
+  shop_hours:
+    label: "Shop or cafe hours"
+    type: complaint
+    keywords:
+      - 閉店が早
+      - 閉まるのが早
+      - 早く閉ま
+      - 営業時間が短
+      - 営業時間を延
+      - 営業時間の延長
+      - 遅くまで営業
+      - 遅くまで開
+
+  shop_space_queue:
+    label: "Shop space or checkout queue"
+    type: complaint
+    keywords:
+      - 店内が狭
+      - 売り場が狭
+      - 通路が狭
+      - 通路がもう少し
+      - レジが混
+      - レジ待ち
+      - レジに並
+      - レジが少な
+
+  time_pressure:
+    label: "Not enough time"
+    type: complaint
+    keywords:
+      - 時間がなく
+      - 時間がなかった
+      - 時間が足りな
+      - ゆっくりできな
+      - ゆっくり見られな
+      - バスの時間
+
+  souvenir_mention:
+    label: "Mentions souvenirs"
+    type: mention
+    keywords:
+      - お土産
+      - おみやげ
+      - 土産
+
+  food_mention:
+    label: "Mentions food or drink"
+    type: mention
+    keywords:
+      - 食事
+      - 飲食
+      - ランチ
+      - ソフトクリーム
+      - カフェ
+      - コーヒー

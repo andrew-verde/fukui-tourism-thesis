@@ -231,7 +231,10 @@ ALL_RENAME_COLUMNS = {
 
 
 def load_japanese_codebook(path: str | Path) -> dict:
-    """Load a Japanese friction codebook YAML."""
+    """Load a Japanese friction codebook YAML.
+
+    Each code has `keywords` and an optional `exclude` list; see mask_excluded.
+    """
     with open(path) as f:
         raw = yaml.safe_load(f)
     codebook = {}
@@ -240,8 +243,29 @@ def load_japanese_codebook(path: str | Path) -> dict:
             "label": attrs["label"],
             "type": attrs["type"],
             "keywords": [str(kw) for kw in attrs.get("keywords", [])],
+            "exclude": [str(ex) for ex in attrs.get("exclude", [])],
         }
     return codebook
+
+
+def mask_excluded(text: str, exclude: Iterable[str]) -> str:
+    """Blank out a code's excluded phrases before its keywords are matched.
+
+    Lets a keyword skip known non-complaint uses while still matching elsewhere
+    in the same text: with exclude 夏休み, keyword 休み misses 夏休みに行った but
+    hits 夏休みに行ったら休みだった. Each phrase becomes a space, so text on either
+    side cannot join into a new keyword match.
+    """
+    for phrase in exclude:
+        if phrase:
+            text = text.replace(phrase, " ")
+    return text
+
+
+def _code_matches(text: str, attrs: dict) -> bool:
+    """True if any keyword of one code occurs in text after that code's exclusions."""
+    text = mask_excluded(text, attrs.get("exclude", ()))
+    return any(keyword in text for keyword in attrs["keywords"] if keyword)
 
 
 def _clean_text(value: object) -> str:
@@ -484,18 +508,12 @@ def tag_japanese_text(text: str, codebook: dict) -> list[str]:
     covers the inflectional paradigm — e.g. the stem バスが少な ("buses are
     few/infrequent") matches バスが少ない (plain), バスが少なく (adverbial/
     continuative), and バスが少なかった (past). A code is assigned at most
-    once per text (break after first matching keyword).
+    once per text. A code's `exclude` phrases are masked first (mask_excluded).
     """
     text = _clean_text(text)
     if not text:
         return []
-    matched = []
-    for code, attrs in codebook.items():
-        for keyword in attrs["keywords"]:
-            if keyword and keyword in text:
-                matched.append(code)
-                break
-    return matched
+    return [code for code, attrs in codebook.items() if _code_matches(text, attrs)]
 
 
 def tag_ftas_dataframe(df: pd.DataFrame, text_col: str, codebook: dict) -> pd.DataFrame:
@@ -503,7 +521,7 @@ def tag_ftas_dataframe(df: pd.DataFrame, text_col: str, codebook: dict) -> pd.Da
 
     Uses the same substring-stem matching rationale as tag_japanese_text
     (Japanese has no word delimiters; keywords are inflection-covering
-    stems). Note for downstream analysis: a False tag for a respondent with
+    stems, with each code's `exclude` phrases masked first). Note for downstream analysis: a False tag for a respondent with
     EMPTY text means "no text to tag", not "no friction" — friction-rate
     comparisons must condition on text-writers (see the statistical
     validation script's _has_text helper).
@@ -511,9 +529,8 @@ def tag_ftas_dataframe(df: pd.DataFrame, text_col: str, codebook: dict) -> pd.Da
     out = df.copy()
     codes = list(codebook.keys())
     for code in codes:
-        keywords = codebook[code]["keywords"]
         out[code] = out[text_col].fillna("").astype(str).apply(
-            lambda text, keywords=keywords: any(keyword in text for keyword in keywords if keyword)
+            lambda text, attrs=codebook[code]: _code_matches(text, attrs)
         )
     out["friction_codes"] = out[codes].apply(lambda row: [code for code in codes if bool(row[code])], axis=1)
     out["any_friction"] = out[codes].any(axis=1)

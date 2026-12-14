@@ -41,6 +41,14 @@ def test_tag_japanese_text_transport_and_wayfinding():
     assert codes == ["transport_access", "wayfinding_signage"]
 
 
+def test_exclude_masks_phrase_but_keyword_still_matches_elsewhere():
+    codebook = {"opening_hours_availability": {"keywords": ["休み"], "exclude": ["夏休み"]}}
+    assert tag_japanese_text("夏休みに行きました", codebook) == []
+    assert tag_japanese_text("夏休みに行ったら休みだった", codebook) == ["opening_hours_availability"]
+    df = pd.DataFrame({"t": ["夏休みに行きました", "月曜は休みでした"]})
+    assert tag_ftas_dataframe(df, "t", codebook)["opening_hours_availability"].tolist() == [False, True]
+
+
 def test_tag_ftas_dataframe_sets_boolean_columns():
     df = pd.DataFrame({"friction_source_text": ["混雑して待ち時間が長い", "とても満足"]})
     codebook = {
